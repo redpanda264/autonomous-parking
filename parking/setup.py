@@ -1,5 +1,7 @@
 import carla
 import time
+import json
+from pathlib import Path
 from utils.connection_config import load_connection_config
 
 
@@ -60,26 +62,37 @@ def setup():
     except Exception as e:
         print(f"Failed to spawn ego vehicle: {e}")
 
-    # spawn vehicles to left and right of the target space (for testing)
-    # parked_bp = blueprints.find("vehicle.audi.tt")
-    # left_vehicle = world.try_spawn_actor(
-    #     parked_bp,
-    #     carla.Transform(
-    #         carla.Location(x=-13, y=-24.5, z=0.5),
-    #         carla.Rotation(yaw=180)
-    #     )
-    # )
+    for actor in world.get_actors().filter("vehicle.*"):
+        if actor.attributes.get("role_name") == "static_row_f":
+            actor.destroy()
 
-    # right_vehicle = world.try_spawn_actor(
-    #     parked_bp,
-    #     carla.Transform(
-    #         carla.Location(x=-13, y=-30, z=0.5),
-    #         carla.Rotation(yaw=180)
-    #     )
-    # )
+    parked_bp = blueprints.find("vehicle.audi.tt")
+    parked_bp.set_attribute("role_name", "static_row_f")
 
-    #spawned_vehicles = [left_vehicle, right_vehicle]
+    with Path(__file__).with_name("parking_slots.json").open(encoding="utf-8") as slots_file:
+        parking_slots = json.load(slots_file)["parking_slots"]
+
+    already_occupied = {"row_F-1", "row_F-2", "row_F-9"}
+    leave_empty = "row_F-3"
     spawned_vehicles = []
+
+    # vehicle spawns in f-row for demo
+    for slot in parking_slots:
+        slot_id = slot["id"]
+        if not slot_id.startswith("row_F-") or slot_id in already_occupied | {leave_empty}:
+            continue
+
+        transform = carla.Transform(
+            carla.Location(x=slot["x"], y=slot["y"], z=0.5),
+            carla.Rotation(yaw=slot["yaw_deg"]),
+        )
+        vehicle = world.try_spawn_actor(parked_bp, transform)
+        if vehicle is None:
+            print(f"Failed to spawn parked vehicle at {slot_id}")
+            continue
+
+        vehicle.set_simulate_physics(False)
+        spawned_vehicles.append(vehicle)
 
     #print(f"Ego location: {ego.get_location()}")
     #print(f"Spectator location: {spectator.get_location()}")
