@@ -85,11 +85,13 @@ $ conda create --name ENV_NAME python=3.12
 $ conda activate ENV_NAME
 
 ### Additional packages recommended after activting an environment
-$ pip install carla\
-$ pip install jupyter\
-$ pip install pygame\
-$ pip install shapely\
+$ pip install carla
+$ pip install jupyter
+$ pip install pygame
+$ pip install shapely
 $ pip install networkx
+$ pip install ultralytics
+$ pip install sahi
 
 ## YOLO camera system
 
