@@ -37,12 +37,12 @@ class NavigationController:
         start_tf = self.ego.get_transform()
 
         # A* setup
-        resolution = 0.01  # grid resolution in meters
+        resolution = 0.5  # grid resolution in meters
         robot_radius = 1.0  # robot radius in meters
         parking_spots = ( # these are hardcoded bounding boxes that represent the parking spots FROM RIGHT TO LEFT, facing the colored boxes
-                a_star.corners_to_rectangle((0.0,-14.0),(13.6,-46.5)),
-                a_star.corners_to_rectangle((-17.0,-14.0),(-2.0,-46.5)),
-                a_star.corners_to_rectangle((-33.0,-14.0),(-18.9,-46.5)))
+                a_star.corners_to_rectangle((0.5,-16.0),(13.6,-46.5)),
+                a_star.corners_to_rectangle((-16.5,-16.0),(-2.5,-46.5)),
+                a_star.corners_to_rectangle((-32.5,-16.0),(-18.9,-46.5)))
         
         bounds = (-40.0, 20.0, -50.0, -10.0) # this covers the ENTIRE parking lot from minX to maxX, minY to maxY in that order
         obstacle_x, obstacle_y = a_star.rectangles_to_points(parking_spots, step = resolution * 0.5)

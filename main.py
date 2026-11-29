@@ -21,6 +21,8 @@ def main():
         raise RuntimeError("No open parking target for the first ego")
     first_slot_id = first_target["slot_id"]
 
+    world.wait_for_tick()
+
     # navigation logic loop
     try:
         while True:
@@ -38,6 +40,7 @@ def main():
     
     parking_controller = Controller(ego, world)
     world.wait_for_tick()
+
     # parking logic loop
     try:
         while True:
@@ -51,8 +54,6 @@ def main():
         for vehicle in spawned_vehicles:
             vehicle.destroy()
         print("Actors destroyed")
-
-
 
 
     # wait for the parking monitor to register the first occupied spot - spawn ego vehicle 2
@@ -86,9 +87,6 @@ def main():
     parking_controller = Controller(ego2, world)
     while not parking_controller.control():
         world.wait_for_tick()
-
-
-
 
 # run main loop when file is executed directly
 if __name__ == "__main__":
