@@ -100,3 +100,20 @@ YOLO sahi is a object detection models with SAHI (Slicing Aided Hyper Inference)
 In our project, YOLO sahi works as three separate cameras for monitoring parking lot rows A/B, C/D, and E/F.
 
 YOLO camera system can detect and update available parking slots by requests.  
+
+### Spawn parked test vehicles
+
+Run `spawn.py` from the project root before starting `main.py`.
+
+```powershell
+# Fill spots and add up to five random cars.
+python utils/spawn.py
+
+# Fill spots in rows A and B and add up to three random cars in other rows.
+python utils/spawn.py A B --count 3
+```
+
+Make sure to run vehicle delete script between each test case
+```powershell
+python utils/deleteAll.py
+```
