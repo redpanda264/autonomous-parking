@@ -114,6 +114,13 @@ class Controller:
         print("----------------------------------------------")
         print(f"current yaw: {ego_tf.rotation.yaw}")
 
+                    ### MORE A* DEBUG LINES ###
+
+        for i in range(len(self.path.x)): 
+            world.debug.draw_point(carla.Location(self.path.x[i], self.path.y[i], 0.5), size=0.05, color=carla.Color(255, 0, 255), life_time=30.0)
+
+        ### A* DEBUG LINES END HERE **
+
 
 
     def control(self):

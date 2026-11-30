@@ -40,25 +40,25 @@ class NavigationController:
         resolution = 0.5  # grid resolution in meters
         robot_radius = 1.0  # robot radius in meters
         parking_spots = ( # these are hardcoded bounding boxes that represent the parking spots FROM RIGHT TO LEFT, facing the colored boxes
-                a_star.corners_to_rectangle((0.5,-16.0),(13.6,-46.5)),
-                a_star.corners_to_rectangle((-16.5,-16.0),(-2.5,-46.5)),
-                a_star.corners_to_rectangle((-32.5,-16.0),(-18.9,-46.5)))
+                a_star.corners_to_rectangle((-0.2,-13.8),(13.6,-46.5)),
+                a_star.corners_to_rectangle((-16.5,-13.8),(-2.3,-46.5)),
+                a_star.corners_to_rectangle((-32.5,-13.8),(-19.5,-46.5)))
         
         bounds = (-40.0, 20.0, -50.0, -10.0) # this covers the ENTIRE parking lot from minX to maxX, minY to maxY in that order
         obstacle_x, obstacle_y = a_star.rectangles_to_points(parking_spots, step = resolution * 0.5)
 
         ### A* BOUNDS DEBUG LINES HERE ###
 
-        world.debug.draw_point(self.target_tf.location + carla.Location(z=0.5), size=0.1, color=carla.Color(255, 0, 0), life_time=60.0) # parking spot
-        world.debug.draw_point(staging_loc.location + carla.Location(z=0.5), size=0.1, color=carla.Color(0, 255, 0), life_time=60.0) # staging spot
+        world.debug.draw_point(self.target_tf.location + carla.Location(z=0.5), size=0.05, color=carla.Color(255, 0, 0), life_time=30.0) # parking spot
+        world.debug.draw_point(staging_loc.location + carla.Location(z=0.5), size=0.05, color=carla.Color(0, 255, 0), life_time=30.0) # staging spot
 
         for cx, cy, L, W, yaw in parking_spots: # draws bounding boxes for spots
             world.debug.draw_box(carla.BoundingBox(carla.Location(cx, cy, 0.5), carla.Vector3D(L / 2, W / 2, 0.5)),
-                                 carla.Rotation(yaw=yaw), 0.05, carla.Color(255, 0, 0), life_time=60.0)
+                                 carla.Rotation(yaw=yaw), 0.05, carla.Color(255, 0, 0), life_time=30.0)
         
         for cx, cy, L, W, yaw in (a_star.corners_to_rectangle((bounds[0],bounds[2]),(bounds[1],bounds[3])),): # draws complete area
             world.debug.draw_box(carla.BoundingBox(carla.Location(cx, cy, 0.5), carla.Vector3D(L / 2, W / 2, 0.5)),
-                                 carla.Rotation(yaw=yaw), 0.05, carla.Color(0, 0, 255), life_time=60.0)
+                                 carla.Rotation(yaw=yaw), 0.05, carla.Color(0, 0, 255), life_time=30.0)
         
         ### A* BOUNDS DEBUG LINES END ###
 
@@ -77,8 +77,16 @@ class NavigationController:
         if (pathx and pathy):
             print("xs:", [round(x, 2) for x in pathx]) # changed from rx since it wasn't defined. not sure if that's correct
             print("ys:", [round(y, 2) for y in pathy]) # ry o ty
+
+            ### MORE A* DEBUG LINES ###
+
+            for i in range(len(pathx)): 
+                world.debug.draw_point(carla.Location(pathx[i], pathy[i], 0.5), size=0.05, color=carla.Color(0, 255, 0), life_time=30.0)
+
+            ### A* DEBUG LINES END HERE **
+
         else:
-            raise ValueError("A* path is invalid")
+            raise ValueError("there is no A* path from the starting point to the staging point. Check if the starting point is inside a parking spot or if the staging point is inside a parking spot.")
 
         self.path = AStarPath(
             x=pathx,

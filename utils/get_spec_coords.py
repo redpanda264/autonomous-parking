@@ -23,10 +23,13 @@ spectator = world.get_spectator()
 print(f"Spectator Coordinates: {spectator.get_transform()}")
 
 parking_spots = ( # these are hardcoded bounding boxes that represent the parking spots FROM RIGHT TO LEFT, facing the colored boxes
-        corners_to_rectangle((0.0,-14.0),(13.6,-46.5)),
-        corners_to_rectangle((-17.0,-14.0),(-2.0,-46.5)),
-        corners_to_rectangle((-33.0,-14.0),(-18.9,-46.5)))
+    corners_to_rectangle((-0.2,-13.8),(13.6,-46.5)),
+    corners_to_rectangle((-16.5,-13.8),(-2.3,-46.5)),
+    corners_to_rectangle((-32.5,-13.8),(-19.5,-46.5)))
 
+world.debug.clear_debug_shape()
 for cx, cy, L, W, yaw in parking_spots: # draws bounding boxes for spots
-    world.debug.draw_box(carla.BoundingBox(carla.Location(cx, cy, 0.5), carla.Vector3D(L / 2, W / 2, 0.5)),
-                            carla.Rotation(yaw=yaw), 0.05, carla.Color(255, 0, 0), life_time=60.0)
+    world.debug.draw_box(carla.BoundingBox(carla.Location(cx, cy, 1.0), carla.Vector3D(L / 2, W / 2, 1.0)),
+                            carla.Rotation(yaw=yaw), 0.05, carla.Color(255, 0, 0), life_time=30.0)
+
+
